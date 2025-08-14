@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora Esperoct Perú</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #014421;
+        color: white;
+        padding: 20px;
+    }
+    h1 {
+        text-align: center;
+    }
+    label {
+        display: block;
+        margin-top: 10px;
+    }
+    input, select, button {
+        padding: 8px;
+        margin-top: 5px;
+        width: 100%;
+    }
+    button {
+        background-color: #028a0f;
+        color: white;
+        border: none;
+        cursor: pointer;
+    }
+    button:hover {
+        background-color: #026c0c;
+    }
+    .resultado {
+        background-color: #013220;
+        padding: 15px;
+        margin-top: 20px;
+        border-radius: 5px;
+    }
+
+@media (max-width: 600px) {
+    body {
+        padding: 10px;
+    }
+    h1 {
+        font-size: 1.4em;
+    }
+    input, select, button {
+        font-size: 1em;
+        padding: 10px;
+    }
+    .resultado {
+        font-size: 0.9em;
+    }
+}
+
+</style>
+<script>
+function setPreset() {
+    let tipo = document.getElementById("tipoPaciente").value;
+    let pesoInput = document.getElementById("peso");
+    let dosisInput = document.getElementById("dosis");
+    let freqInput = document.getElementById("frecuencia");
+    
+    if (tipo === "adulto") {
+        pesoInput.value = 70;
+        dosisInput.value = 50;
+        dosisInput.readOnly = true;
+        freqInput.value = 4;
+        freqInput.readOnly = true;
+    } else if (tipo === "pediatrico") {
+        pesoInput.value = 30;
+        dosisInput.value = 65;
+        dosisInput.readOnly = true;
+        freqInput.value = 3.5; // 2 veces por semana equivale a cada 3,5 días
+        freqInput.readOnly = true;
+    }
+}
+
+function personalizarDosis() {
+    document.getElementById("dosis").readOnly = false;
+    document.getElementById("frecuencia").readOnly = false;
+}
+
+function calcular() {
+    let peso = parseFloat(document.getElementById("peso").value);
+    let dosisKg = parseFloat(document.getElementById("dosis").value);
+    let freqDias = parseFloat(document.getElementById("frecuencia").value);
+
+    if (isNaN(peso) || isNaN(dosisKg) || isNaN(freqDias) || peso <= 0 || dosisKg <= 0 || freqDias <= 0) {
+        alert("Por favor, introduce valores válidos.");
+        return;
+    }
+
+    let dosisUI = peso * dosisKg;
+    let dosisSemana = Math.ceil((7 / freqDias) * 100) / 100;
+    let totalSemanaUI = dosisUI * dosisSemana;
+    let totalMesUI = totalSemanaUI * 4;
+
+    let viales1000Semana = Math.floor(totalSemanaUI / 1000);
+    let restoUI = totalSemanaUI % 1000;
+    let viales500Semana = 0;
+
+    if (restoUI > 0) {
+        viales500Semana = Math.ceil(restoUI / 500);
+        if (viales500Semana * 500 < restoUI) {
+            viales500Semana++;
+        }
+    }
+
+    let totalVialesSemana = viales1000Semana + viales500Semana;
+
+    let viales1000Mes = viales1000Semana * 4;
+    let viales500Mes = viales500Semana * 4;
+    let totalVialesMes = totalVialesSemana * 4;
+
+    let excedenteSemana = (viales1000Semana * 1000 + viales500Semana * 500) - totalSemanaUI;
+
+    document.getElementById("resultados").innerHTML = `
+        <p><strong>Dosis por aplicación:</strong> ${dosisUI.toFixed(0)} UI</p>
+        <p><strong>Viales por semana:</strong> ${viales1000Semana} de 1000 UI y ${viales500Semana} de 500 UI</p>
+        <p><strong>Total UI por semana:</strong> ${totalSemanaUI.toFixed(0)} UI</p>
+        <p><strong>Total viales por semana:</strong> ${totalVialesSemana}</p>
+        <p><strong>Total UI por mes:</strong> ${totalMesUI.toFixed(0)} UI</p>
+        <p><strong>Total viales por mes:</strong> ${totalVialesMes} (${viales1000Mes} de 1000 UI y ${viales500Mes} de 500 UI)</p>
+        <p><strong>Excedente semanal:</strong> ${excedenteSemana.toFixed(0)} UI</p>
+        <p style="font-size: 0.9em;"><em>La dosis puede individualizarse según la respuesta clínica del paciente y los niveles de factor VIII alcanzados.</em></p>
+    `;
+}
+</script>
+</head>
+<body onload="setPreset()">
+<h1>Calculadora Esperoct Perú</h1>
+
+<label for="tipoPaciente">Tipo de paciente:</label>
+<select id="tipoPaciente" onchange="setPreset()">
+    <option value="adulto">Adultos y adolescentes (≥12 años)</option>
+    <option value="pediatrico">Pediátricos (<12 años)</option>
+</select>
+
+<label for="peso">Peso del paciente (kg):</label>
+<input type="number" id="peso" step="0.1">
+
+<label for="dosis">Dosis (UI/kg):</label>
+<input type="number" id="dosis" step="0.1">
+
+<label for="frecuencia">Frecuencia (días entre dosis):</label>
+<input type="number" id="frecuencia" step="0.1">
+
+<button type="button" onclick="personalizarDosis()">Personalizar dosis</button>
+<button type="button" onclick="calcular()">Calcular</button>
+
+<div id="resultados" class="resultado"></div>
+
+</body>
+</html>
